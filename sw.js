@@ -27,27 +27,21 @@ workbox.core.clientsClaim();
  */
 self.__precacheManifest = [
   {
-    "url": "webpack-runtime-b47e13699179edb10643.js"
+    "url": "webpack-runtime-16a8674d99fc5f9d42e2.js"
   },
   {
-    "url": "framework-b2d6e508d75a672689cc.js"
+    "url": "framework-e5db9c71dc4e05996f47.js"
   },
   {
-    "url": "app-473ec5fb9b9e9f60070a.js"
+    "url": "app-1433739083a9f713ec6e.js"
   },
   {
     "url": "offline-plugin-app-shell-fallback/index.html",
-    "revision": "584b6f343c80d6b4b89ffcdc47b2e6d4"
-  },
-  {
-    "url": "component---cache-caches-gatsby-plugin-offline-app-shell-js-e84596c37790733d100e.js"
-  },
-  {
-    "url": "polyfill-f4e05b864c9bf93fe2ca.js"
+    "revision": "3a6f131b5908eec15bf5f5ccfb26680e"
   },
   {
     "url": "manifest.webmanifest",
-    "revision": "28c90d537d3a46e73955384cae34e05b"
+    "revision": "a77e6d6f1975999e597811ef11ed98ac"
   }
 ].concat(self.__precacheManifest || []);
 workbox.precaching.precacheAndRoute(self.__precacheManifest, {});
@@ -73,6 +67,24 @@ const MessageAPI = {
 
   clearPathResources: event => {
     event.waitUntil(idbKeyval.clear())
+
+    // We detected compilation hash mismatch
+    // we should clear runtime cache as data
+    // files might be out of sync and we should
+    // do fresh fetches for them
+    event.waitUntil(
+      caches.keys().then(function (keyList) {
+        return Promise.all(
+          keyList.map(function (key) {
+            if (key && key.includes(`runtime`)) {
+              return caches.delete(key)
+            }
+
+            return Promise.resolve()
+          })
+        )
+      })
+    )
   },
 
   enableOfflineShell: () => {
@@ -139,7 +151,7 @@ const navigationRoute = new NavigationRoute(async ({ event }) => {
   // Check for resources + the app bundle
   // The latter may not exist if the SW is updating to a new version
   const resources = await idbKeyval.get(`resources:${pathname}`)
-  if (!resources || !(await caches.match(`/app-473ec5fb9b9e9f60070a.js`))) {
+  if (!resources || !(await caches.match(`/app-1433739083a9f713ec6e.js`))) {
     return await fetch(event.request)
   }
 
